@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -14,9 +14,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import PasswordInput from "@/components/PasswordInput";
 import ErrorAlert from "@/components/ErrorAlert";
 import ErrorMessage from "@/components/ErrorMessage";
-import { Loader2 } from "lucide-react";
+import { LifeBuoy, Loader2 } from "lucide-react";
 
 const loginSchema = z.object({
   email: z.email("Please enter a valid email"),
@@ -65,11 +66,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-muted/40 to-background">
       <div className="w-full max-w-[400px] px-4 animate-in-page">
         <div className="flex flex-col items-center mb-10">
-          <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center mb-5">
-            <span className="text-primary-foreground font-bold text-xl">H</span>
+          <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center mb-5 shadow-sm">
+            <LifeBuoy className="h-6 w-6 text-primary-foreground" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">
             Welcome back
@@ -78,7 +79,7 @@ export default function LoginPage() {
             Sign in to your helpdesk account
           </p>
         </div>
-        <Card>
+        <Card className="shadow-lg border-border/60">
           <CardHeader>
             <CardTitle>Sign in</CardTitle>
             <CardDescription>
@@ -97,6 +98,7 @@ export default function LoginPage() {
                     id="email"
                     type="email"
                     placeholder="admin@example.com"
+                    autoComplete="email"
                     {...register("email")}
                   />
                   {errors.email && (
@@ -104,11 +106,19 @@ export default function LoginPage() {
                   )}
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="password">Password</Label>
-                  <Input
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="password">Password</Label>
+                    <Link
+                      to="/forgot-password"
+                      className="text-xs font-medium text-primary hover:underline"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
+                  <PasswordInput
                     id="password"
-                    type="password"
                     placeholder="Enter your password"
+                    autoComplete="current-password"
                     {...register("password")}
                   />
                   {errors.password && (
