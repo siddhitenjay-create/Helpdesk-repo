@@ -1,4 +1,4 @@
-import sgMail from "@sendgrid/mail";
+import nodemailer from "nodemailer";
 import type { PgBoss } from "pg-boss";
 import Sentry from "./sentry";
 
@@ -11,6 +11,18 @@ interface SendEmailJobData {
   bodyHtml?: string;
 }
 
+function createTransporter() {
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST!,
+    port: Number(process.env.SMTP_PORT!),
+    secure: process.env.SMTP_PORT === "465",
+    auth: {
+      user: process.env.SMTP_USER!,
+      pass: process.env.SMTP_PASSWORD!,
+    },
+  });
+}
+
 export async function registerSendEmailWorker(boss: PgBoss): Promise<void> {
   await boss.createQueue(QUEUE_NAME, {
     retryLimit: 3,
@@ -18,15 +30,15 @@ export async function registerSendEmailWorker(boss: PgBoss): Promise<void> {
     retryBackoff: true,
   });
 
+  const transporter = createTransporter();
+
   await boss.work<SendEmailJobData>(QUEUE_NAME, async (jobs) => {
     const { to, subject, body, bodyHtml } = jobs[0]!.data;
 
     try {
-      sgMail.setApiKey(process.env.SENDGRID_API_KEY!);
-
-      await sgMail.send({
+      await transporter.sendMail({
         to,
-        from: process.env.SENDGRID_FROM_EMAIL!,
+        from: process.env.SMTP_FROM_EMAIL!,
         subject,
         text: body,
         ...(bodyHtml && { html: bodyHtml }),
