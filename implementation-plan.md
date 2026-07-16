@@ -44,7 +44,7 @@
 
 ## Phase 6: Email Integration
 
-- [x] Set up email provider (SendGrid/Mailgun) — SendGrid for inbound parsing; outbound sending via SMTP (Gmail)
+- [x] Set up email provider (SendGrid/Mailgun) — SendGrid for both inbound parsing and outbound sending (Gmail SMTP was tried but Railway blocks outbound connections to smtp.gmail.com; outbound uses SendGrid's HTTPS API with Single Sender Verification since no domain is available)
 - [x] Implement inbound email webhook to create tickets
 - [x] Implement outbound email sending when an agent replies
 - [x] Handle email threading (replies linked to existing tickets)

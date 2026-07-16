@@ -133,11 +133,8 @@ The app is configured for single-service deployment on Railway. The Express serv
 | `TRUSTED_ORIGINS` | Same as `BETTER_AUTH_URL` |
 | `WEBHOOK_SECRET` | For inbound email webhook verification |
 | `OPENAI_API_KEY` | OpenAI API key for AI features |
-| `SMTP_HOST` | SMTP server host for outbound email (e.g. `smtp.gmail.com`) |
-| `SMTP_PORT` | SMTP server port (`587` for STARTTLS, `465` for implicit TLS) |
-| `SMTP_USER` | SMTP account username |
-| `SMTP_PASSWORD` | SMTP account password (e.g. Gmail App Password) |
-| `SMTP_FROM_EMAIL` | From address for outbound email |
+| `SENDGRID_API_KEY` | SendGrid API key for outbound email |
+| `SENDGRID_FROM_EMAIL` | Verified sender email address (Single Sender Verification) |
 | `SEED_ADMIN_EMAIL` | Initial admin user email |
 | `SEED_ADMIN_PASSWORD` | Initial admin user password |
 
