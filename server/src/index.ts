@@ -59,6 +59,15 @@ app.get("/api/me", requireAuth, (req, res) => {
   res.json({ user: { id, name, email, role } });
 });
 
+// TEMPORARY: inspect recent send-email pg-boss jobs — remove after confirming SendGrid delivery
+app.get("/api/debug/email-jobs", requireAuth, async (_req, res) => {
+  const { default: prisma } = await import("./db");
+  const jobs = await prisma.$queryRawUnsafe(
+    `SELECT id, state, output, created_on, completed_on FROM pgboss.job WHERE name = 'send-email' ORDER BY created_on DESC LIMIT 5`
+  );
+  res.json({ jobs });
+});
+
 app.use("/api/users", usersRouter);
 app.use("/api/tickets", ticketsRouter);
 app.use("/api/agents", agentsRouter);
