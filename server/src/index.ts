@@ -72,25 +72,31 @@ app.get("/api/debug/email-jobs", requireAuth, async (_req, res) => {
 app.get("/api/debug/port-check", requireAuth, async (_req, res) => {
   const net = await import("net");
 
-  function probe(port: number): Promise<{ port: number; ok: boolean; error?: string; ms: number }> {
+  function probe(host: string, port: number): Promise<{ host: string; port: number; ok: boolean; error?: string; ms: number }> {
     return new Promise((resolve) => {
       const start = Date.now();
-      const socket = net.connect({ host: "smtp.gmail.com", port, family: 4, timeout: 8000 });
+      const socket = net.connect({ host, port, family: 4, timeout: 8000 });
       socket.on("connect", () => {
         socket.destroy();
-        resolve({ port, ok: true, ms: Date.now() - start });
+        resolve({ host, port, ok: true, ms: Date.now() - start });
       });
       socket.on("timeout", () => {
         socket.destroy();
-        resolve({ port, ok: false, error: "timeout", ms: Date.now() - start });
+        resolve({ host, port, ok: false, error: "timeout", ms: Date.now() - start });
       });
       socket.on("error", (err) => {
-        resolve({ port, ok: false, error: err.message, ms: Date.now() - start });
+        resolve({ host, port, ok: false, error: err.message, ms: Date.now() - start });
       });
     });
   }
 
-  const results = await Promise.all([probe(587), probe(465), probe(443), probe(80)]);
+  const results = await Promise.all([
+    probe("smtp.gmail.com", 587),
+    probe("smtp.gmail.com", 443),
+    probe("google.com", 443),
+    probe("api.openai.com", 443),
+    probe("1.1.1.1", 443),
+  ]);
   res.json({ results });
 });
 
