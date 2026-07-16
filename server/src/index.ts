@@ -59,47 +59,6 @@ app.get("/api/me", requireAuth, (req, res) => {
   res.json({ user: { id, name, email, role } });
 });
 
-// TEMPORARY: inspect recent send-email pg-boss jobs — remove after debugging production outbound email
-app.get("/api/debug/email-jobs", requireAuth, async (_req, res) => {
-  const { default: prisma } = await import("./db");
-  const jobs = await prisma.$queryRawUnsafe(
-    `SELECT id, state, output, created_on, completed_on FROM pgboss.job WHERE name = 'send-email' ORDER BY created_on DESC LIMIT 5`
-  );
-  res.json({ jobs });
-});
-
-// TEMPORARY: raw TCP connectivity probe for outbound SMTP ports — remove after debugging
-app.get("/api/debug/port-check", requireAuth, async (_req, res) => {
-  const net = await import("net");
-
-  function probe(host: string, port: number): Promise<{ host: string; port: number; ok: boolean; error?: string; ms: number }> {
-    return new Promise((resolve) => {
-      const start = Date.now();
-      const socket = net.connect({ host, port, family: 4, timeout: 8000 });
-      socket.on("connect", () => {
-        socket.destroy();
-        resolve({ host, port, ok: true, ms: Date.now() - start });
-      });
-      socket.on("timeout", () => {
-        socket.destroy();
-        resolve({ host, port, ok: false, error: "timeout", ms: Date.now() - start });
-      });
-      socket.on("error", (err) => {
-        resolve({ host, port, ok: false, error: err.message, ms: Date.now() - start });
-      });
-    });
-  }
-
-  const results = await Promise.all([
-    probe("smtp.gmail.com", 587),
-    probe("smtp.gmail.com", 443),
-    probe("google.com", 443),
-    probe("api.openai.com", 443),
-    probe("1.1.1.1", 443),
-  ]);
-  res.json({ results });
-});
-
 app.use("/api/users", usersRouter);
 app.use("/api/tickets", ticketsRouter);
 app.use("/api/agents", agentsRouter);
