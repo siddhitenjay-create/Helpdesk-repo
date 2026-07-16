@@ -68,6 +68,32 @@ app.get("/api/debug/email-jobs", requireAuth, async (_req, res) => {
   res.json({ jobs });
 });
 
+// TEMPORARY: raw TCP connectivity probe for outbound SMTP ports — remove after debugging
+app.get("/api/debug/port-check", requireAuth, async (_req, res) => {
+  const net = await import("net");
+
+  function probe(port: number): Promise<{ port: number; ok: boolean; error?: string; ms: number }> {
+    return new Promise((resolve) => {
+      const start = Date.now();
+      const socket = net.connect({ host: "smtp.gmail.com", port, family: 4, timeout: 8000 });
+      socket.on("connect", () => {
+        socket.destroy();
+        resolve({ port, ok: true, ms: Date.now() - start });
+      });
+      socket.on("timeout", () => {
+        socket.destroy();
+        resolve({ port, ok: false, error: "timeout", ms: Date.now() - start });
+      });
+      socket.on("error", (err) => {
+        resolve({ port, ok: false, error: err.message, ms: Date.now() - start });
+      });
+    });
+  }
+
+  const results = await Promise.all([probe(587), probe(465), probe(443), probe(80)]);
+  res.json({ results });
+});
+
 app.use("/api/users", usersRouter);
 app.use("/api/tickets", ticketsRouter);
 app.use("/api/agents", agentsRouter);
