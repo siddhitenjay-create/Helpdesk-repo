@@ -59,6 +59,48 @@ app.get("/api/me", requireAuth, (req, res) => {
   res.json({ user: { id, name, email, role } });
 });
 
+// TEMPORARY: SMTP connectivity diagnostic — remove after debugging production outbound email
+app.get("/api/debug/smtp-check", requireAuth, async (_req, res) => {
+  const nodemailer = await import("nodemailer");
+  const transporter = nodemailer.default.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT),
+    secure: process.env.SMTP_PORT === "465",
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASSWORD,
+    },
+  });
+
+  try {
+    await transporter.verify();
+    res.json({
+      ok: true,
+      config: {
+        host: process.env.SMTP_HOST,
+        port: process.env.SMTP_PORT,
+        user: process.env.SMTP_USER,
+        fromEmail: process.env.SMTP_FROM_EMAIL,
+        passwordSet: !!process.env.SMTP_PASSWORD,
+        passwordLength: process.env.SMTP_PASSWORD?.length ?? 0,
+      },
+    });
+  } catch (error) {
+    res.json({
+      ok: false,
+      error: error instanceof Error ? { message: error.message, name: error.name, stack: error.stack } : error,
+      config: {
+        host: process.env.SMTP_HOST,
+        port: process.env.SMTP_PORT,
+        user: process.env.SMTP_USER,
+        fromEmail: process.env.SMTP_FROM_EMAIL,
+        passwordSet: !!process.env.SMTP_PASSWORD,
+        passwordLength: process.env.SMTP_PASSWORD?.length ?? 0,
+      },
+    });
+  }
+});
+
 app.use("/api/users", usersRouter);
 app.use("/api/tickets", ticketsRouter);
 app.use("/api/agents", agentsRouter);
